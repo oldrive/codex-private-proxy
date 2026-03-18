@@ -13,4 +13,4 @@ $tcp = if ($ProxyUri) { Test-ProxyTcpReachability -ProxyUri $ProxyUri } else { $
     Paths = $paths
     Auth  = $auth
     Tcp   = $tcp
-} | ConvertTo-Json -Depth 5
+} | ConvertTo-Json -Depth 5 -Compress
