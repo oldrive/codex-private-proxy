@@ -1,0 +1,17 @@
+services:
+  - name: codex-https-proxy
+    addr: ":443"
+    handler:
+      type: http
+      auther: codex-users
+    listener:
+      type: tls
+      tls:
+        certFile: C:/codex-proxy/certs/fullchain.pem
+        keyFile: C:/codex-proxy/certs/privkey.pem
+
+authers:
+  - name: codex-users
+    reload: 10s
+    file:
+      path: C:/codex-proxy/auth/users.txt
