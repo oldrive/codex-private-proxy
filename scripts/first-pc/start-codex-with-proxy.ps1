@@ -59,6 +59,7 @@ if ($DryRun) {
 }
 
 $backup = @{}
+$codexExitCode = $null
 foreach ($key in $envMap.Keys) {
     $backup[$key] = [Environment]::GetEnvironmentVariable($key, "Process")
     [Environment]::SetEnvironmentVariable($key, $envMap[$key], "Process")
@@ -66,9 +67,14 @@ foreach ($key in $envMap.Keys) {
 
 try {
     & $CodexExe @CodexArgs
+    $codexExitCode = $LASTEXITCODE
 }
 finally {
     foreach ($key in $envMap.Keys) {
         [Environment]::SetEnvironmentVariable($key, $backup[$key], "Process")
     }
+}
+
+if ($codexExitCode -ne $null) {
+    exit $codexExitCode
 }

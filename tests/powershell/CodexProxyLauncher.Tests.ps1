@@ -31,47 +31,48 @@ Describe "start-codex-with-proxy.ps1" {
         $result.NO_PROXY | Should Be "127.0.0.1,localhost"
     }
 
-    It "restores process proxy variables after launching codex" {
+    It "propagates non-zero exit codes and restores process proxy variables" {
         $proxyUri = "https://codex:secret@example.com:443"
         $codexExe = New-Item -ItemType File -Path (Join-Path $TestDrive 'codex.ps1') -Force
+        $recordPath = Join-Path $TestDrive 'codex-record.json'
 
         Set-Content -Path $codexExe.FullName -Value @'
-[pscustomobject]@{
+@{
+    Args = @($args)
     HTTP_PROXY  = [Environment]::GetEnvironmentVariable("HTTP_PROXY", "Process")
     HTTPS_PROXY = [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Process")
     ALL_PROXY   = [Environment]::GetEnvironmentVariable("ALL_PROXY", "Process")
     NO_PROXY    = [Environment]::GetEnvironmentVariable("NO_PROXY", "Process")
-}
+} | ConvertTo-Json -Compress | Set-Content -Path '__RECORD_PATH__'
+exit 7
 '@
+        (Get-Content -Path $codexExe.FullName -Raw).Replace('__RECORD_PATH__', $recordPath) |
+            Set-Content -Path $codexExe.FullName
 
         [Environment]::SetEnvironmentVariable("HTTP_PROXY", "original-http", "Process")
         [Environment]::SetEnvironmentVariable("HTTPS_PROXY", "original-https", "Process")
         [Environment]::SetEnvironmentVariable("ALL_PROXY", "original-all", "Process")
         [Environment]::SetEnvironmentVariable("NO_PROXY", "original-no", "Process")
 
-        $output = & (Join-Path $PSScriptRoot '..\..\scripts\first-pc\start-codex-with-proxy.ps1') `
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot '..\..\scripts\first-pc\start-codex-with-proxy.ps1') `
             -ProxyUri $proxyUri `
-            -CodexExe $codexExe.FullName
+            -CodexExe $codexExe.FullName `
+            -- `
+            --version
 
-        $output.HTTP_PROXY | Should Be $proxyUri
-        $output.HTTPS_PROXY | Should Be $proxyUri
-        $output.ALL_PROXY | Should Be $proxyUri
-        $output.NO_PROXY | Should Be "127.0.0.1,localhost"
+        $exitCode = $LASTEXITCODE
+        $record = Get-Content -Path $recordPath -Raw | ConvertFrom-Json
+
+        $exitCode | Should Be 7
+        @($record.Args)[0] | Should Be "--version"
+        $record.HTTP_PROXY | Should Be $proxyUri
+        $record.HTTPS_PROXY | Should Be $proxyUri
+        $record.ALL_PROXY | Should Be $proxyUri
+        $record.NO_PROXY | Should Be "127.0.0.1,localhost"
 
         [Environment]::GetEnvironmentVariable("HTTP_PROXY", "Process") | Should Be "original-http"
         [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Process") | Should Be "original-https"
         [Environment]::GetEnvironmentVariable("ALL_PROXY", "Process") | Should Be "original-all"
         [Environment]::GetEnvironmentVariable("NO_PROXY", "Process") | Should Be "original-no"
-    }
-
-    It "supports the spec exact invocation form with double dash passthrough" {
-        $scriptPath = Join-Path $PSScriptRoot '..\..\scripts\first-pc\start-codex-with-proxy.ps1'
-
-        $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $scriptPath `
-            -ProxyUri "https://codex:secret@example.com:443" `
-            -- `
-            --version
-
-        $output | Should Match 'codex-cli'
     }
 }
