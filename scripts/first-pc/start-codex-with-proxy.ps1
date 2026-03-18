@@ -56,11 +56,9 @@ if ($DryRun) {
     return
 }
 
-$codexExitCode = Invoke-CodexProxyCommand -ProxyUri $ProxyUri -ScriptBlock {
+$codexExitCode = 0
+Invoke-CodexProxyCommand -ProxyUri $ProxyUri -ExitCode ([ref]$codexExitCode) -ScriptBlock {
     & $CodexExe @CodexArgs
-    $LASTEXITCODE
 }
 
-if ($codexExitCode -ne $null) {
-    exit $codexExitCode
-}
+exit $codexExitCode

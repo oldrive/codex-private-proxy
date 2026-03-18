@@ -143,4 +143,35 @@ exit 7
         [Environment]::GetEnvironmentVariable("ALL_PROXY", "Process") | Should Be $before.ALL_PROXY
         [Environment]::GetEnvironmentVariable("NO_PROXY", "Process") | Should Be $before.NO_PROXY
     }
+
+    It "preserves codex stdout and stderr while propagating the exit code" {
+        $proxyUri = "https://codex:secret@example.com:443"
+        $codexExe = New-Item -ItemType File -Path (Join-Path $TestDrive 'codex-output.ps1') -Force
+        $stdoutPath = Join-Path $TestDrive 'codex-stdout.txt'
+        $stderrPath = Join-Path $TestDrive 'codex-stderr.txt'
+
+        Set-Content -Path $codexExe.FullName -Value @'
+[Console]::Out.WriteLine("codex stdout line")
+[Console]::Error.WriteLine("codex stderr line")
+exit 7
+'@
+
+        $wrapperPath = Join-Path $PSScriptRoot '..\..\scripts\first-pc\start-codex-with-proxy.ps1'
+
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $wrapperPath `
+            -ProxyUri $proxyUri `
+            -CodexExe $codexExe.FullName `
+            -- `
+            --version `
+            1> $stdoutPath `
+            2> $stderrPath
+
+        $exitCode = $LASTEXITCODE
+        $stdout = Get-Content -Path $stdoutPath -Raw
+        $stderr = Get-Content -Path $stderrPath -Raw
+
+        $exitCode | Should Be 7
+        $stdout | Should Match "codex stdout line"
+        $stderr | Should Match "codex stderr line"
+    }
 }

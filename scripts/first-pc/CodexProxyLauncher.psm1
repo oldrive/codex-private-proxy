@@ -29,7 +29,8 @@ function New-CodexProxyEnvironment {
 function Invoke-CodexProxyCommand {
     param(
         [string]$ProxyUri,
-        [ScriptBlock]$ScriptBlock
+        [ScriptBlock]$ScriptBlock,
+        [ref]$ExitCode
     )
 
     if ($null -eq $ScriptBlock) {
@@ -48,6 +49,10 @@ function Invoke-CodexProxyCommand {
         & $ScriptBlock
     }
     finally {
+        if ($null -ne $ExitCode) {
+            $ExitCode.Value = $LASTEXITCODE
+        }
+
         foreach ($key in $envMap.Keys) {
             [Environment]::SetEnvironmentVariable($key, $backup[$key], "Process")
         }
