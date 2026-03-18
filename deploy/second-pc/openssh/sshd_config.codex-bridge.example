@@ -1,0 +1,8 @@
+Match User codexbridge
+    PasswordAuthentication no
+    PubkeyAuthentication yes
+    PermitTTY yes
+    X11Forwarding no
+    AllowTcpForwarding no
+    PermitTunnel no
+    ForceCommand powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\codex-bridge\scripts\second-pc\start-codex-bridge-session.ps1 -Action launch -WorkspaceRoot D:\bridge-workspaces\first-pc -ProjectKey default
