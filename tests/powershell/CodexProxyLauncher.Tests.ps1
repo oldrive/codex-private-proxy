@@ -23,6 +23,7 @@ Describe "Invoke-CodexProxyCommand" {
     It "restores process proxy variables when the callback throws" {
         $proxyUri = "https://codex:secret@example.com:443"
         $capturePath = Join-Path $TestDrive 'observed.json'
+        $afterInvoke = $null
         $before = @{
             HTTP_PROXY = [Environment]::GetEnvironmentVariable("HTTP_PROXY", "Process")
             HTTPS_PROXY = [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Process")
@@ -45,6 +46,12 @@ Describe "Invoke-CodexProxyCommand" {
         }
         catch {
             $thrown = $_
+            $afterInvoke = @{
+                HTTP_PROXY = [Environment]::GetEnvironmentVariable("HTTP_PROXY", "Process")
+                HTTPS_PROXY = [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Process")
+                ALL_PROXY = [Environment]::GetEnvironmentVariable("ALL_PROXY", "Process")
+                NO_PROXY = [Environment]::GetEnvironmentVariable("NO_PROXY", "Process")
+            }
         }
         finally {
             [Environment]::SetEnvironmentVariable("HTTP_PROXY", $before.HTTP_PROXY, "Process")
@@ -55,14 +62,14 @@ Describe "Invoke-CodexProxyCommand" {
 
         $observed = Get-Content -Path $capturePath -Raw | ConvertFrom-Json
         $thrown | Should Not Be $null
+        $afterInvoke.HTTP_PROXY | Should Be $before.HTTP_PROXY
+        $afterInvoke.HTTPS_PROXY | Should Be $before.HTTPS_PROXY
+        $afterInvoke.ALL_PROXY | Should Be $before.ALL_PROXY
+        $afterInvoke.NO_PROXY | Should Be $before.NO_PROXY
         $observed.HTTP_PROXY | Should Be $proxyUri
         $observed.HTTPS_PROXY | Should Be $proxyUri
         $observed.ALL_PROXY | Should Be $proxyUri
         $observed.NO_PROXY | Should Be "127.0.0.1,localhost"
-        [Environment]::GetEnvironmentVariable("HTTP_PROXY", "Process") | Should Be $before.HTTP_PROXY
-        [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Process") | Should Be $before.HTTPS_PROXY
-        [Environment]::GetEnvironmentVariable("ALL_PROXY", "Process") | Should Be $before.ALL_PROXY
-        [Environment]::GetEnvironmentVariable("NO_PROXY", "Process") | Should Be $before.NO_PROXY
     }
 }
 
