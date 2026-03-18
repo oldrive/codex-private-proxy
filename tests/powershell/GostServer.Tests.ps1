@@ -32,11 +32,10 @@ Describe "New-GostStartCommand" {
 
 Describe "start-gost.ps1" {
     It "throws a controlled error when gost exe is missing" {
-        $gostExe = New-Item -ItemType File -Path (Join-Path $TestDrive 'gost.exe') -Force
         $configPath = New-Item -ItemType File -Path (Join-Path $TestDrive 'gost.yaml') -Force
 
         { & (Join-Path $PSScriptRoot '..\..\scripts\second-pc\start-gost.ps1') -ConfigPath $configPath.FullName } |
-            Should Throw
+            Should Throw "gost exe path is required"
     }
 
     It "returns a command object when WhatIf is set" {
