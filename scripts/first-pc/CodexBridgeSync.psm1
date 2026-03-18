@@ -57,7 +57,7 @@ function Update-CodexBridgeStagingMirror {
 
     New-Item -ItemType Directory -Force -Path $MirrorPath | Out-Null
 
-    & robocopy.exe $ProjectPath $MirrorPath /MIR /XD '.git' '.worktrees' 'node_modules' '.venv' 'dist' 'build' | Out-Null
+    & robocopy.exe $ProjectPath $MirrorPath /MIR /XJ /XD '.git' '.worktrees' 'node_modules' '.venv' 'dist' 'build' | Out-Null
     $exitCode = $LASTEXITCODE
 
     if ($exitCode -ge 8) {

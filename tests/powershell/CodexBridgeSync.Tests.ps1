@@ -30,6 +30,41 @@ Describe "New-CodexBridgeScpUploadCommand" {
     }
 }
 
+Describe "Update-CodexBridgeStagingMirror" {
+    It "calls robocopy with junction exclusion and the standard excluded directories" {
+        $tempRoot = Join-Path ([IO.Path]::GetTempPath()) "codex-bridge-mirror-test"
+        $projectPath = Join-Path $tempRoot "project"
+        $mirrorPath = Join-Path $tempRoot "mirror"
+        $script:capturedRobocopyArgs = $null
+
+        function global:robocopy.exe {
+            param([Parameter(ValueFromRemainingArguments = $true)][object[]]$RemainingArguments)
+
+            $script:capturedRobocopyArgs = @($RemainingArguments | ForEach-Object { [string]$_ })
+            $global:LASTEXITCODE = 1
+        }
+
+        New-Item -ItemType Directory -Force -Path $projectPath | Out-Null
+
+        try {
+            Update-CodexBridgeStagingMirror -ProjectPath $projectPath -MirrorPath $mirrorPath
+
+            Test-Path $mirrorPath | Should Be $true
+            $script:capturedRobocopyArgs | Should Not Be $null
+            ($script:capturedRobocopyArgs -contains "/MIR") | Should Be $true
+            ($script:capturedRobocopyArgs -contains "/XJ") | Should Be $true
+
+            foreach ($directory in @(".git", ".worktrees", "node_modules", ".venv", "dist", "build")) {
+                ($script:capturedRobocopyArgs -contains $directory) | Should Be $true
+            }
+        }
+        finally {
+            Remove-Item Function:\global:robocopy.exe -ErrorAction SilentlyContinue
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tempRoot
+        }
+    }
+}
+
 Describe "Compress-CodexBridgeMirror" {
     It "creates a zip archive from mirror contents" {
         $tempRoot = Join-Path ([IO.Path]::GetTempPath()) "codex-bridge-sync-test"
