@@ -12,6 +12,26 @@ Describe "Get-CodexBridgeProjectKey" {
         $other | Should Be "3e30a2abfee641af"
         $other | Should Not Be $first
     }
+
+    It "rejects an empty or null project path at the parameter boundary" {
+        { Get-CodexBridgeProjectKey -ProjectPath "" } | Should Throw
+        try {
+            Get-CodexBridgeProjectKey -ProjectPath ""
+            throw "Expected empty ProjectPath to throw"
+        }
+        catch {
+            $_.Exception.Message | Should Match "ProjectPath"
+        }
+
+        { Get-CodexBridgeProjectKey -ProjectPath $null } | Should Throw
+        try {
+            Get-CodexBridgeProjectKey -ProjectPath $null
+            throw "Expected null ProjectPath to throw"
+        }
+        catch {
+            $_.Exception.Message | Should Match "ProjectPath"
+        }
+    }
 }
 
 Describe "Get-CodexBridgePaths" {
@@ -32,5 +52,25 @@ Describe "Get-CodexBridgePaths" {
 
     It "rejects an empty project key" {
         { Get-CodexBridgePaths -WorkspaceRoot "D:\bridge-workspaces\first-pc" -ProjectKey "" } | Should Throw
+    }
+
+    It "rejects an empty or null temp root at the parameter boundary" {
+        { Get-CodexBridgePaths -WorkspaceRoot "D:\bridge-workspaces\first-pc" -ProjectKey "4f0ac12d88b3c1fe" -TempRoot "" } | Should Throw
+        try {
+            Get-CodexBridgePaths -WorkspaceRoot "D:\bridge-workspaces\first-pc" -ProjectKey "4f0ac12d88b3c1fe" -TempRoot ""
+            throw "Expected empty TempRoot to throw"
+        }
+        catch {
+            $_.Exception.Message | Should Match "TempRoot"
+        }
+
+        { Get-CodexBridgePaths -WorkspaceRoot "D:\bridge-workspaces\first-pc" -ProjectKey "4f0ac12d88b3c1fe" -TempRoot $null } | Should Throw
+        try {
+            Get-CodexBridgePaths -WorkspaceRoot "D:\bridge-workspaces\first-pc" -ProjectKey "4f0ac12d88b3c1fe" -TempRoot $null
+            throw "Expected null TempRoot to throw"
+        }
+        catch {
+            $_.Exception.Message | Should Match "TempRoot"
+        }
     }
 }

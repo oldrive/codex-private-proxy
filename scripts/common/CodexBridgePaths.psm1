@@ -1,5 +1,8 @@
 ﻿function Get-CodexBridgeProjectKey {
-    param([string]$ProjectPath)
+    param(
+        [ValidateNotNullOrEmpty()]
+        [string]$ProjectPath
+    )
 
     $normalized = [IO.Path]::GetFullPath($ProjectPath).TrimEnd('\\').ToLowerInvariant()
     $sha256 = [Security.Cryptography.SHA256]::Create()
@@ -21,6 +24,7 @@ function Get-CodexBridgePaths {
         [string]$WorkspaceRoot,
         [ValidateNotNullOrEmpty()]
         [string]$ProjectKey,
+        [ValidateNotNullOrEmpty()]
         [string]$TempRoot = "C:\codex-bridge\tmp"
     )
 
