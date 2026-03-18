@@ -1,1 +1,5 @@
 .worktrees/
+bridge-secrets/
+*.ppk
+*.pem
+tmp/codex-bridge/
