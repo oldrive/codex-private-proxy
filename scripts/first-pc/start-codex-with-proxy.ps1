@@ -51,28 +51,14 @@ if ([string]::IsNullOrWhiteSpace($ProxyUri)) {
 
 Import-Module (Join-Path $PSScriptRoot 'CodexProxyLauncher.psm1') -Force
 
-$envMap = New-CodexProxyEnvironment -ProxyUri $ProxyUri
-
 if ($DryRun) {
-    $envMap
+    New-CodexProxyEnvironment -ProxyUri $ProxyUri
     return
 }
 
-$backup = @{}
-$codexExitCode = $null
-foreach ($key in $envMap.Keys) {
-    $backup[$key] = [Environment]::GetEnvironmentVariable($key, "Process")
-    [Environment]::SetEnvironmentVariable($key, $envMap[$key], "Process")
-}
-
-try {
+$codexExitCode = Invoke-CodexProxyCommand -ProxyUri $ProxyUri -ScriptBlock {
     & $CodexExe @CodexArgs
-    $codexExitCode = $LASTEXITCODE
-}
-finally {
-    foreach ($key in $envMap.Keys) {
-        [Environment]::SetEnvironmentVariable($key, $backup[$key], "Process")
-    }
+    $LASTEXITCODE
 }
 
 if ($codexExitCode -ne $null) {

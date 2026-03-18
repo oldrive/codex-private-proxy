@@ -26,4 +26,32 @@ function New-CodexProxyEnvironment {
     }
 }
 
-Export-ModuleMember -Function Test-ProxyUriIsSupported, New-CodexProxyEnvironment
+function Invoke-CodexProxyCommand {
+    param(
+        [string]$ProxyUri,
+        [ScriptBlock]$ScriptBlock
+    )
+
+    if ($null -eq $ScriptBlock) {
+        throw "ScriptBlock is required"
+    }
+
+    $envMap = New-CodexProxyEnvironment -ProxyUri $ProxyUri
+    $backup = @{}
+
+    foreach ($key in $envMap.Keys) {
+        $backup[$key] = [Environment]::GetEnvironmentVariable($key, "Process")
+        [Environment]::SetEnvironmentVariable($key, $envMap[$key], "Process")
+    }
+
+    try {
+        & $ScriptBlock
+    }
+    finally {
+        foreach ($key in $envMap.Keys) {
+            [Environment]::SetEnvironmentVariable($key, $backup[$key], "Process")
+        }
+    }
+}
+
+Export-ModuleMember -Function Test-ProxyUriIsSupported, New-CodexProxyEnvironment, Invoke-CodexProxyCommand
