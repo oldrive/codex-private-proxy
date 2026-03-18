@@ -31,13 +31,12 @@ $remoteCommand = 'powershell -NoProfile -ExecutionPolicy Bypass -File "{0}" -Act
 Invoke-CodexBridgeSession `
     -BeforeUpload { } `
     -LaunchRemote {
-        $sshOutput = & ssh.exe -tt $sshTarget $remoteCommand 2>&1
-        if ($sshOutput) {
-            $sshOutput | Out-Host
-        }
-        $LASTEXITCODE
+        param([ref]$RemoteExitCode)
+
+        & ssh.exe -tt $sshTarget $remoteCommand
+        $RemoteExitCode.Value = $LASTEXITCODE
     } `
     -AfterDownload { } `
-    -ExitCode ([ref]$bridgeExitCode) | Out-Null
+    -ExitCode ([ref]$bridgeExitCode)
 
 exit $bridgeExitCode

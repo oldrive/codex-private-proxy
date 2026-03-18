@@ -13,10 +13,10 @@ function Invoke-CodexBridgeSession {
         & $BeforeUpload
     }
 
-    $remoteExitCode = $null
+    $remoteExitCode = 0
 
     try {
-        $remoteExitCode = & $LaunchRemote
+        & $LaunchRemote ([ref]$remoteExitCode)
     }
     finally {
         if ($AfterDownload) {
@@ -24,15 +24,9 @@ function Invoke-CodexBridgeSession {
         }
     }
 
-    if ($null -eq $remoteExitCode) {
-        $remoteExitCode = 0
-    }
-
     if ($ExitCode) {
         $ExitCode.Value = [int]$remoteExitCode
     }
-
-    [int]$remoteExitCode
 }
 
 Export-ModuleMember -Function Invoke-CodexBridgeSession

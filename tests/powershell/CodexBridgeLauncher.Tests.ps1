@@ -8,8 +8,10 @@ Describe "Invoke-CodexBridgeSession" {
         Invoke-CodexBridgeSession `
             -BeforeUpload { $trace.Add('before') } `
             -LaunchRemote {
+                param([ref]$RemoteExitCode)
+
                 $trace.Add('launch')
-                0
+                $RemoteExitCode.Value = 0
             } `
             -AfterDownload { $trace.Add('after') } `
             -ExitCode ([ref]$exitCode)
@@ -22,11 +24,32 @@ Describe "Invoke-CodexBridgeSession" {
 
         Invoke-CodexBridgeSession `
             -BeforeUpload { } `
-            -LaunchRemote { 7 } `
+            -LaunchRemote {
+                param([ref]$RemoteExitCode)
+
+                $RemoteExitCode.Value = 7
+            } `
             -AfterDownload { } `
             -ExitCode ([ref]$exitCode)
 
         $exitCode | Should Be 7
+    }
+
+    It "does not append the remote exit code to the success output stream" {
+        $exitCode = 0
+        $result = @(Invoke-CodexBridgeSession `
+            -BeforeUpload { } `
+            -LaunchRemote {
+                param([ref]$RemoteExitCode)
+
+                Write-Output 'hello'
+                $RemoteExitCode.Value = 23
+            } `
+            -AfterDownload { } `
+            -ExitCode ([ref]$exitCode))
+
+        $exitCode | Should Be 23
+        $result | Should Be @('hello')
     }
 
     It "runs AfterDownload even when LaunchRemote throws a terminating error" {
@@ -35,6 +58,8 @@ Describe "Invoke-CodexBridgeSession" {
         { Invoke-CodexBridgeSession `
             -BeforeUpload { $trace.Add('before') } `
             -LaunchRemote {
+                param([ref]$RemoteExitCode)
+
                 $trace.Add('launch')
                 throw 'launch failed'
             } `
@@ -45,15 +70,18 @@ Describe "Invoke-CodexBridgeSession" {
 }
 
 Describe "start-codex-bridge.ps1" {
-    It "propagates the ssh exit code even when ssh writes to stdout" {
+    It "streams ssh stdout and propagates the ssh exit code" {
         $scriptPath = (Resolve-Path (Join-Path $PSScriptRoot '..\..\scripts\first-pc\start-codex-bridge.ps1')).Path
         $fakeBinRoot = Join-Path ([IO.Path]::GetTempPath()) 'codex-bridge-fake-ssh'
         $fakeSshPath = Join-Path $fakeBinRoot 'ssh.exe'
         $code = @"
 using System;
+using System.Threading;
 public static class Program {
     public static int Main(string[] args) {
         Console.WriteLine("hello from fake ssh");
+        Console.Out.Flush();
+        Thread.Sleep(50);
         return 23;
     }
 }
