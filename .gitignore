@@ -1,1 +1,5 @@
-.worktrees/
+﻿.worktrees/
+*.pem
+*.key
+deploy/second-pc/gost/users.txt
+tools/gost/
