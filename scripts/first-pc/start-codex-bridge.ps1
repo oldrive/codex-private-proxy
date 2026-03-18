@@ -31,7 +31,10 @@ $remoteCommand = 'powershell -NoProfile -ExecutionPolicy Bypass -File "{0}" -Act
 Invoke-CodexBridgeSession `
     -BeforeUpload { } `
     -LaunchRemote {
-        & ssh.exe -tt $sshTarget $remoteCommand
+        $sshOutput = & ssh.exe -tt $sshTarget $remoteCommand 2>&1
+        if ($sshOutput) {
+            $sshOutput | Out-Host
+        }
         $LASTEXITCODE
     } `
     -AfterDownload { } `

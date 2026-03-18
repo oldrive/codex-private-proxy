@@ -13,13 +13,19 @@ function Invoke-CodexBridgeSession {
         & $BeforeUpload
     }
 
-    $remoteExitCode = & $LaunchRemote
-    if ($null -eq $remoteExitCode) {
-        $remoteExitCode = 0
+    $remoteExitCode = $null
+
+    try {
+        $remoteExitCode = & $LaunchRemote
+    }
+    finally {
+        if ($AfterDownload) {
+            & $AfterDownload
+        }
     }
 
-    if ($AfterDownload) {
-        & $AfterDownload
+    if ($null -eq $remoteExitCode) {
+        $remoteExitCode = 0
     }
 
     if ($ExitCode) {

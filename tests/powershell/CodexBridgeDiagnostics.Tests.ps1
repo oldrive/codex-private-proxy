@@ -40,3 +40,15 @@ Describe "Test-CodexBridgeTcpReachability" {
         $result.TcpTestSucceeded | Should Be $true
     }
 }
+
+Describe "test-codex-bridge.ps1" {
+    It "treats a whitespace RemoteHost as not provided" {
+        $scriptPath = (Resolve-Path (Join-Path $PSScriptRoot '..\..\scripts\first-pc\test-codex-bridge.ps1')).Path
+
+        $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $scriptPath -RemoteHost '   ' 2>&1
+
+        $LASTEXITCODE | Should Be 0
+        $parsed = ($output | Select-Object -Last 1) | ConvertFrom-Json
+        $parsed.Tcp | Should Be $null
+    }
+}
