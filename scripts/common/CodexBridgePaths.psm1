@@ -4,7 +4,15 @@
         [string]$ProjectPath
     )
 
-    $normalized = [IO.Path]::GetFullPath($ProjectPath).TrimEnd('\\').ToLowerInvariant()
+    $fullPath = [IO.Path]::GetFullPath($ProjectPath)
+    $rootPath = [IO.Path]::GetPathRoot($fullPath)
+
+    if ($fullPath -eq $rootPath) {
+        $normalized = $fullPath.ToLowerInvariant()
+    }
+    else {
+        $normalized = $fullPath.TrimEnd('\\').ToLowerInvariant()
+    }
     $sha256 = [Security.Cryptography.SHA256]::Create()
 
     try {

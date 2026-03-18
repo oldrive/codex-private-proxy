@@ -13,6 +13,12 @@ Describe "Get-CodexBridgeProjectKey" {
         $other | Should Not Be $first
     }
 
+    It "preserves the trailing slash for a filesystem root when deriving the key" {
+        $root = Get-CodexBridgeProjectKey -ProjectPath "C:\"
+
+        $root | Should Be "3dc8472eaebe1a9d"
+    }
+
     It "rejects an empty or null project path at the parameter boundary" {
         { Get-CodexBridgeProjectKey -ProjectPath "" } | Should Throw
         try {
