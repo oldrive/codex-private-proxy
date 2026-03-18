@@ -4,12 +4,20 @@ function Assert-GostInputs {
         [string]$ConfigPath
     )
 
-    if (-not (Test-Path $GostExe)) {
-        throw "gost 可执行文件不存在: $GostExe"
+    if ([string]::IsNullOrWhiteSpace($GostExe)) {
+        throw "gost exe path is required"
     }
 
-    if (-not (Test-Path $ConfigPath)) {
-        throw "gost 配置文件不存在: $ConfigPath"
+    if (-not (Test-Path -LiteralPath $GostExe -PathType Leaf)) {
+        throw "gost exe must be an existing file: $GostExe"
+    }
+
+    if ([string]::IsNullOrWhiteSpace($ConfigPath)) {
+        throw "gost config path is required"
+    }
+
+    if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
+        throw "gost config must be an existing file: $ConfigPath"
     }
 }
 
@@ -27,4 +35,4 @@ function New-GostStartCommand {
     }
 }
 
-Export-ModuleMember -Function Assert-GostInputs, New-GostStartCommand
+Export-ModuleMember -Function New-GostStartCommand
