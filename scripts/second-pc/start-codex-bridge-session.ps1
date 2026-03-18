@@ -34,6 +34,11 @@ switch ($Action) {
             Remove-Item -Force $ArchivePath
         }
 
+        $archiveParent = Split-Path $ArchivePath -Parent
+        if ($archiveParent) {
+            New-Item -ItemType Directory -Force -Path $archiveParent | Out-Null
+        }
+
         Compress-Archive -Path (Join-Path $paths.WorkspacePath '*') -DestinationPath $ArchivePath -Force
     }
 }
