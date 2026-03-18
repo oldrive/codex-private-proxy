@@ -17,7 +17,9 @@
 
 function Get-CodexBridgePaths {
     param(
+        [ValidateNotNullOrEmpty()]
         [string]$WorkspaceRoot,
+        [ValidateNotNullOrEmpty()]
         [string]$ProjectKey,
         [string]$TempRoot = "C:\codex-bridge\tmp"
     )

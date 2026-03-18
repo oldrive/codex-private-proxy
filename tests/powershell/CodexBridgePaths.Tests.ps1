@@ -4,9 +4,13 @@ Describe "Get-CodexBridgeProjectKey" {
     It "returns a stable lowercase key for the same project path" {
         $first = Get-CodexBridgeProjectKey -ProjectPath "D:\projects\刷视频"
         $second = Get-CodexBridgeProjectKey -ProjectPath "D:\projects\刷视频\."
+        $other = Get-CodexBridgeProjectKey -ProjectPath "D:\projects\other-project"
 
         $first | Should Match '^[a-f0-9]{16}$'
+        $first | Should Be "979dffe820072ca8"
         $second | Should Be $first
+        $other | Should Be "3e30a2abfee641af"
+        $other | Should Not Be $first
     }
 }
 
@@ -19,5 +23,14 @@ Describe "Get-CodexBridgePaths" {
 
         $paths.WorkspacePath | Should Be "D:\bridge-workspaces\first-pc\4f0ac12d88b3c1fe"
         $paths.RemoteArchivePath | Should Be "C:\codex-bridge\tmp\4f0ac12d88b3c1fe.zip"
+        $paths.LocalArchiveName | Should Be "4f0ac12d88b3c1fe.zip"
+    }
+
+    It "rejects an empty workspace root" {
+        { Get-CodexBridgePaths -WorkspaceRoot "" -ProjectKey "4f0ac12d88b3c1fe" } | Should Throw
+    }
+
+    It "rejects an empty project key" {
+        { Get-CodexBridgePaths -WorkspaceRoot "D:\bridge-workspaces\first-pc" -ProjectKey "" } | Should Throw
     }
 }
