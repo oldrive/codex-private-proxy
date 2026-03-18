@@ -36,6 +36,7 @@
 
         $handover | Should Match ([regex]::Escape('当前正式主线'))
         $handover | Should Match ([regex]::Escape('跨公网受限 SSH PTY 桥接 + 项目镜像/快照同步'))
+        $handover | Should Match ([regex]::Escape('以下内容仅保留为历史调试 / 迁移对照，不是当前正式主线'))
         $handover | Should Match ([regex]::Escape('历史调试与迁移对照'))
     }
 
@@ -43,6 +44,7 @@
         $deployGuide = Get-Content -Raw -Encoding UTF8 ([System.IO.Path]::Combine($repoRoot, 'openai-proxy', 'DEPLOY_GUIDE.md'))
 
         $deployGuide | Should Match ([regex]::Escape('迁移说明'))
+        $deployGuide | Should Match ([regex]::Escape('以下步骤仅供历史对照，不是当前正式主线'))
         $deployGuide | Should Match ([regex]::Escape('旧的 Deno `/v1` 代理路线'))
         $deployGuide | Should Match ([regex]::Escape('当前正式主线已经切换为“跨公网受限 SSH PTY 桥接 + 项目镜像/快照同步”'))
     }
