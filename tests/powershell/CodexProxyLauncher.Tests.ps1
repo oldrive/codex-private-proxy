@@ -63,4 +63,15 @@ Describe "start-codex-with-proxy.ps1" {
         [Environment]::GetEnvironmentVariable("ALL_PROXY", "Process") | Should Be "original-all"
         [Environment]::GetEnvironmentVariable("NO_PROXY", "Process") | Should Be "original-no"
     }
+
+    It "supports the spec exact invocation form with double dash passthrough" {
+        $scriptPath = Join-Path $PSScriptRoot '..\..\scripts\first-pc\start-codex-with-proxy.ps1'
+
+        $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $scriptPath `
+            -ProxyUri "https://codex:secret@example.com:443" `
+            -- `
+            --version
+
+        $output | Should Match 'codex-cli'
+    }
 }
