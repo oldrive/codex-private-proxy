@@ -6,7 +6,7 @@ param(
 Import-Module (Join-Path $PSScriptRoot 'CodexProxyDiagnostics.psm1') -Force
 
 $paths = Get-CodexPaths -CodexHome $CodexHome
-$auth = if (Test-Path $paths.AuthJson) { Get-CodexAuthSummary -AuthJsonPath $paths.AuthJson } else { $null }
+$auth = Get-CodexAuthSummary -AuthJsonPath $paths.AuthJson
 $tcp = if ($ProxyUri) { Test-ProxyTcpReachability -ProxyUri $ProxyUri } else { $null }
 
 [pscustomobject]@{

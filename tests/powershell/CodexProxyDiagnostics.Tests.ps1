@@ -120,4 +120,20 @@ Describe "test-codex-proxy.ps1" {
         $result.Tcp.IsValidUri | Should Be $false
         $result.Tcp.Error | Should Not Be $null
     }
+
+    It "exposes missing auth file status in the final json contract" {
+        $missingHome = Join-Path $TestDrive 'missing-home'
+        $captured = & (Join-Path $PSScriptRoot '..\..\scripts\first-pc\test-codex-proxy.ps1') `
+            -CodexHome $missingHome 2>&1 3>&1
+
+        ($captured | Where-Object { $_ -is [System.Management.Automation.WarningRecord] }).Count | Should Be 0
+        ($captured | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }).Count | Should Be 0
+        $json = ($captured | Where-Object { $_ -is [string] }) -join [Environment]::NewLine
+        $result = $json | ConvertFrom-Json
+
+        $result.Auth.Status | Should Be "MissingFile"
+        $result.Auth.Error | Should Not Be $null
+        $result.Auth.HasAccessToken | Should Be $false
+        $result.Auth.HasIdToken | Should Be $false
+    }
 }
